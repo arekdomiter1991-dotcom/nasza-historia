@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nasze Chwile 🤍</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050507;
+      --accent: #d4af37;
+      --text: #eaeaea;
+    }
+    body, html {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden; scroll-behavior: smooth;
+    }
+    
+    /* Hero Section */
+    .hero {
+      height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      position: relative;
+      background: radial-gradient(circle at center, #15151e 0%, #050507 100%);
+      padding: 0 20px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 400; margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeIn 3s ease forwards 0.5s;
+    }
+    .counter {
+      font-size: 1.2rem; font-weight: 300; letter-spacing: 2px; line-height: 1.8;
+      opacity: 0; animation: fadeIn 3s ease forwards 2s;
+    }
+    .counter span {
+      font-weight: 600; color: var(--accent); font-size: 2rem;
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    }
+    .scroll-down {
+      position: absolute; bottom: 40px; opacity: 0;
+      animation: fadeIn 2s ease forwards 3.5s, float 2s infinite 3.5s;
+      cursor: pointer;
+    }
+    .scroll-down svg { width: 30px; fill: var(--accent); }
+    
+    /* Diary Clusters (Masonry) */
+    .diary-container {
+      padding: 2rem 0; width: 100%;
+    }
+    .cluster {
+      margin: 6rem auto;
+      max-width: 1400px;
+      padding: 0 20px;
+    }
+    .cluster.visible {
+      opacity: 1; transform: translateY(0);
+    }
+    .cluster-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 600; margin: 0; margin-bottom: 2rem; color: var(--accent);
+      text-align: center;
+    }
+    
+    /* Masonry Layout */
+    .masonry {
+      column-count: 4; column-gap: 20px;
+    }
+    @media (max-width: 1100px) { .masonry { column-count: 3; } }
+    @media (max-width: 800px) { .masonry { column-count: 2; } }
+    @media (max-width: 500px) { .masonry { column-count: 1; } }
+    
+    .masonry-item {
+      break-inside: avoid; margin-bottom: 20px;
+      position: relative; overflow: hidden; border-radius: 12px;
+      cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease;
+    }
+    .masonry-item:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.8); }
+    .masonry-item img {
+      width: 100%; display: block; transition: transform 0.5s ease;
+    }
+    .masonry-item:hover img { transform: scale(1.05); }
+
+    /* Future Plans (Tickets) */
+    .future-plans {
+      padding: 5rem 20px; text-align: center; max-width: 1000px; margin: 0 auto;
+    }
+    .tickets-container {
+      display: flex; flex-direction: column; gap: 2rem; margin-top: 3rem; align-items: center;
+    }
+    .ticket {
+      display: flex; width: 100%; max-width: 600px; background: #fff; color: #111;
+      border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative; transition: transform 0.3s ease;
+    }
+    .ticket:hover { transform: translateY(-10px) scale(1.02); }
+    .ticket::before, .ticket::after {
+      content: ''; position: absolute; width: 40px; height: 40px; background: var(--bg);
+      border-radius: 50%; top: 50%; transform: translateY(-50%);
+    }
+    .ticket::before { left: -20px; }
+    .ticket::after { right: -20px; }
+    .ticket-left {
+      flex: 1; padding: 2rem 3rem; border-right: 3px dashed #ccc; text-align: left;
+    }
+    .ticket-dest {
+      font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 600; color: #111;
+    }
+    .ticket-date {
+      font-size: 1.2rem; color: #777; margin-top: 0.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .ticket-right {
+      width: 130px; display: flex; justify-content: center; align-items: center; background: var(--accent);
+    }
+    .ticket-icon { font-size: 3.5rem; }
+
+    /* Envelopes */
+    .envelopes-section {
+      padding: 5rem 20px; text-align: center; max-width: 1000px; margin: 0 auto;
+    }
+    .envelopes-container {
+      display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-top: 3rem;
+    }
+    .envelope {
+      position: relative; width: 300px; height: 200px; background: #e0d5c1;
+      border-radius: 4px; cursor: pointer; transition: transform 0.3s;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+    .envelope:hover { transform: translateY(-10px); }
+    .envelope-front {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #cbbba0; z-index: 3; display: flex; justify-content: center; align-items: center;
+      clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+      font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #333; font-weight: 600;
+      text-align: center; border-radius: 4px; padding-top: 50px; box-sizing: border-box;
+    }
+    .envelope-flap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #e0d5c1; z-index: 4; transform-origin: top;
+      clip-path: polygon(0 0, 100% 0, 50% 55%);
+      transition: transform 0.5s 0.2s;
+    }
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg); z-index: 1; transition: transform 0.5s;
+    }
+    .envelope-paper {
+      position: absolute; bottom: 0; left: 10px; right: 10px; height: 180px;
+      background: #fff; z-index: 2; transition: transform 0.5s;
+      padding: 15px; box-sizing: border-box; border-radius: 4px;
+      font-family: 'Montserrat', sans-serif; font-size: 0.95rem; color: #111;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      box-shadow: 0 -5px 10px rgba(0,0,0,0.1); text-align: center;
+    }
+    .envelope.open .envelope-paper {
+      transform: translateY(-80px); transition: transform 0.5s 0.3s; z-index: 5;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.95); z-index: 2000;
+      display: flex; justify-content: center; align-items: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    #lightbox.active { opacity: 1; pointer-events: all; }
+    #lightbox img {
+      max-width: 90%; max-height: 90%; border-radius: 8px;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+    }
+    #lightbox-close {
+      position: absolute; top: 30px; right: 40px;
+      font-size: 3rem; color: #fff; cursor: pointer;
+    }
+
+    /* Scratch-off Game */
+    .game-section {
+      padding: 5rem 20px; text-align: center;
+      opacity: 0; transform: translateY(30px); transition: all 1s ease;
+    }
+    .game-section.visible { opacity: 1; transform: translateY(0); }
+    .game-section h2 {
+      font-family: 'Playfair Display', serif; font-size: 3rem;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .scratch-container {
+      position: relative; width: 320px; height: 480px;
+      margin: 2rem auto; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 15px 40px rgba(212, 175, 55, 0.2);
+    }
+    .scratch-bg {
+      position: absolute; top:0; left:0; width:100%; height:100%;
+      background: #111; display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 20px; box-sizing: border-box; text-align: center;
+      border: 2px solid var(--accent); border-radius: 12px;
+    }
+    .scratch-bg h3 {
+      font-family: 'Playfair Display', serif; color: var(--accent);
+      font-size: 2rem; margin-bottom: 1rem;
+    }
+    .scratch-bg p { font-size: 1.1rem; color: #ddd; }
+    .scratch-canvas {
+      position: absolute; top:0; left:0; width:100%; height:100%;
+      z-index: 10; cursor: crosshair;
+    }
+
+    /* Memory Match Game */
+    .memory-section {
+      padding: 5rem 20px; text-align: center;
+      max-width: 900px; margin: 0 auto;
+      opacity: 0; transform: translateY(30px); transition: all 1s ease;
+    }
+    .memory-section.visible { opacity: 1; transform: translateY(0); }
+    .memory-section h2 {
+      font-family: 'Playfair Display', serif; font-size: 3rem;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .memory-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;
+      perspective: 1000px; margin-top: 3rem;
+    }
+    @media (max-width: 600px) {
+      .memory-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .memory-card {
+      width: 100%; aspect-ratio: 1; position: relative;
+      transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer;
+    }
+    .memory-card.flip { transform: rotateY(180deg); }
+    .memory-front, .memory-back {
+      width: 100%; height: 100%; position: absolute;
+      backface-visibility: hidden; border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .memory-front {
+      background: #111; display: flex; justify-content: center; align-items: center;
+      font-size: 2.5rem; color: var(--accent); border: 2px solid #333;
+    }
+    .memory-back {
+      transform: rotateY(180deg); background: #fff;
+    }
+    .memory-back img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
+    }
+
+    /* Overlay */
+    .overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.96); z-index: 3000;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      opacity: 0; pointer-events: none; transition: opacity 1.5s ease; text-align: center; padding: 20px;
+    }
+    .overlay.active { opacity: 1; pointer-events: all; }
+    .overlay h2 { font-family: 'Playfair Display', serif; font-size: 5rem; color: var(--accent); margin-bottom: 1.5rem; }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(15px); } }
+  </style>
+</head>
+<body>
+
+  <div style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; opacity: 0.25;" id="stars"></div>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <h1>Wszystko zaczęło się<br>18 Czerwca...</h1>
+    <div class="counter">
+      Zapisujemy nasze chwile już przez<br>
+      <span id="days-counter">0</span> dni
+    </div>
+    <div class="scroll-down" onclick="document.getElementById('diary').scrollIntoView()">
+      <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+    </div>
+  </section>
+
+  <!-- Diary (Masonry) -->
+  <section class="diary-container" id="diary"></section>
+
+  <!-- Future Plans -->
+  <section class="future-plans" id="plans">
+    <h2 class="cluster-title">Gdzie lecimy dalej? ✈️</h2>
+    <p style="color: #999; margin-bottom: 2rem;">Bo najlepsze dopiero przed nami.</p>
+    <div class="tickets-container">
+      <div class="ticket">
+        <div class="ticket-left">
+          <div class="ticket-dest">Maroko</div>
+          <div class="ticket-date">Wrzesień 2026</div>
+        </div>
+        <div class="ticket-right">
+          <div class="ticket-icon">🐪</div>
+        </div>
+      </div>
+      <div class="ticket">
+        <div class="ticket-left">
+          <div class="ticket-dest">Tajlandia</div>
+          <div class="ticket-date">Styczeń 2027</div>
+        </div>
+        <div class="ticket-right">
+          <div class="ticket-icon">🌴</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Random Envelope -->
+  <section class="envelopes-section" id="envelopes">
+    <h2 class="cluster-title">Czy pamiętasz, że... ✉️</h2>
+    <p style="color: #999; margin-bottom: 2rem;">Klikaj w kopertę, żeby losować nasze wspomnienia (zamknij i otwórz ponownie).</p>
+    <div class="envelopes-container">
+      <div class="envelope" id="magic-envelope" onclick="openMagicEnvelope()" style="width: 350px;">
+        <div class="envelope-flap"></div>
+        <div class="envelope-paper">
+          <p id="magic-text" style="font-weight: 500; font-size: 0.9rem;">Kliknij, by otworzyć!</p>
+        </div>
+        <div class="envelope-front">
+          <span style="font-size: 1.4rem;">Nasze Wspomnienia</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scratch Game -->
+  <section class="game-section" id="scratch-game">
+    <h2>Mała niespodzianka...</h2>
+    <p style="color: #999; margin-bottom: 2rem;">Zanim pójdziesz dalej, użyj palca lub myszki, by zdrapać pole poniżej.</p>
+    <div class="scratch-container">
+      <div class="scratch-bg">
+        <h3>Tyle za nami!</h3>
+        <p>A najlepsze przygody<br>dopiero przed nami. 😎</p>
+      </div>
+      <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Memory Game -->
+  <section class="memory-section" id="memory-game">
+    <h2>Sprawdźmy Twoją Pamięć</h2>
+    <p style="color: #999; margin-bottom: 2rem;">Znajdź 6 par naszych zdjęć. Powodzenia!</p>
+    <div class="memory-grid" id="memory-grid">
+      <!-- Wypełniane przez JS -->
+    </div>
+    <div class="memory-success" id="memory-success" style="display:none; margin-top:2rem;">
+      <h3 style="color: var(--accent); font-size:3rem; font-family: 'Playfair Display', serif;">Gratulacje! 🎉</h3>
+      <p style="color:#ccc; font-size:1.2rem;">Kolejne wspomnienia odblokowane!</p>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div id="lightbox" onclick="closeLightbox()">
+    <div id="lightbox-close">&times;</div>
+    <img id="lightbox-img" src="" alt="Zoom">
+  </div>
+
+  <!-- Victory Overlay -->
+  <div class="overlay" id="overlay">
+    <h2>Zwycięstwo!</h2>
+    <p>Wszystkie pary odnalezione. Lecimy po więcej wspomnień! 🚀</p>
+  </div>
+  <canvas id="confetti" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:4000;"></canvas>
+
+  <script>
+    // Starry bg
+    const starsContainer = document.getElementById('stars');
+    for(let i=0; i<150; i++) {
+      const star = document.createElement('div');
+      star.style.position = 'absolute'; star.style.left = Math.random() * 100 + 'vw'; star.style.top = Math.random() * 100 + 'vh';
+      star.style.width = Math.random() * 2 + 1 + 'px'; star.style.height = star.style.width;
+      star.style.backgroundColor = '#fff'; star.style.borderRadius = '50%'; star.style.opacity = Math.random() * 0.8;
+      starsContainer.appendChild(star);
+    }
+
+    // Counter
+    const startDate = new Date('2026-06-18T00:00:00'); 
+    const diffTime = Math.abs(new Date() - startDate);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    let currentDay = 0;
+    const counterEl = document.getElementById('days-counter');
+    setTimeout(() => {
+      const timer = setInterval(() => {
+        currentDay += (diffDays / 60);
+        if(currentDay >= diffDays) { counterEl.textContent = diffDays; clearInterval(timer); } 
+        else { counterEl.textContent = Math.floor(currentDay); }
+      }, 30);
+    }, 2500);
+
+    // Lightbox logic
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    // Fetch and Build Content
+    async function initContent() {
+      try {
+        const res = await fetch('photos.json');
+        const photos = await res.json();
+        
+        // 1. Build Single Masonry Gallery
+        const container = document.getElementById('diary');
+        const clusterSection = document.createElement('div');
+        clusterSection.className = 'cluster';
+        
+        let masonryHTML = '<h2 class="cluster-title">Wszystkie Nasze Chwile</h2><div class="masonry">';
+        photos.forEach(photo => {
+          masonryHTML += `
+            <div class="masonry-item" onclick="openLightbox('images/${photo.src}')">
+              <img src="images/${photo.src}" loading="lazy">
+            </div>
+          `;
+        });
+        masonryHTML += '</div>';
+        clusterSection.innerHTML = masonryHTML;
+        container.appendChild(clusterSection);
+
+        // 2. Build Memory Game
+        let shuffled = [...photos].sort(() => 0.5 - Math.random());
+        let selected = shuffled.slice(0, 6).map(p => p.src);
+        let cards = [...selected, ...selected].sort(() => 0.5 - Math.random());
+        
+        const grid = document.getElementById('memory-grid');
+        cards.forEach((src) => {
+          const card = document.createElement('div');
+          card.className = 'memory-card';
+          card.dataset.src = src;
+          card.innerHTML = `
+            <div class="memory-front">?</div>
+            <div class="memory-back">
+              <img src="images/${src}" loading="lazy">
+            </div>
+          `;
+          card.addEventListener('click', flipCard);
+          grid.appendChild(card);
+        });
+
+        // Setup Observers
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if(entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.game-section, .memory-section').forEach(el => observer.observe(el));
+
+      } catch(e) { console.error('Photos fetch error', e); }
+    }
+    initContent();
+
+    // Memory Game Logic
+    let hasFlippedCard = false;
+    let lockBoard = false;
+    let firstCard, secondCard;
+    let matches = 0;
+
+    function flipCard() {
+      if (lockBoard) return;
+      if (this === firstCard) return;
+      this.classList.add('flip');
+
+      if (!hasFlippedCard) {
+        hasFlippedCard = true;
+        firstCard = this;
+        return;
+      }
+      secondCard = this;
+      checkForMatch();
+    }
+
+    function checkForMatch() {
+      let isMatch = firstCard.dataset.src === secondCard.dataset.src;
+      isMatch ? disableCards() : unflipCards();
+    }
+
+    function disableCards() {
+      firstCard.removeEventListener('click', flipCard);
+      secondCard.removeEventListener('click', flipCard);
+      resetBoard();
+      matches++;
+      if(matches === 6) {
+        setTimeout(() => {
+          document.getElementById('memory-success').style.display = 'block';
+          document.getElementById('overlay').classList.add('active');
+          createConfetti(); animateConfetti();
+        }, 800);
+      }
+    }
+
+    function unflipCards() {
+      lockBoard = true;
+      setTimeout(() => {
+        firstCard.classList.remove('flip');
+        secondCard.classList.remove('flip');
+        resetBoard();
+      }, 1000);
+    }
+
+    function resetBoard() {
+      [hasFlippedCard, lockBoard] = [false, false];
+      [firstCard, secondCard] = [null, null];
+    }
+
+    // Magic Envelope Logic
+    const memories = [
+      "Przyjechaliśmy turecką taksówką na pierwszą randkę.",
+      "Nasza pierwsza randka to był ogromny koncert, ale niestety obrażono tam naszych kochanych wschodnich sąsiadów, przez co oboje byliśmy mocno zmartwieni.",
+      "Grajek na rynku poznańskim ma nas za wariatów.",
+      "Gabi w poprzednim życiu sprzedała mi zatrute jabłka, a ja byłem rycerzem.",
+      "Mimo że mamy inne ciała, to jedną duszę.",
+      "Gabi świetnie gotuje, ale woli uderzać pięścią w stół na Rynku 96.",
+      "Jak idziemy we dwoje wieczorem rynkiem to ludzie się oglądają za naszą energią.",
+      "Czasem się kochamy, a czasem nienawidzimy, ale nigdy nie jesteśmy wobec siebie obojętni.",
+      "Gabi obiecała, że mnie nauczy w podróże.",
+      "Za cholerę nie wiem jak się nazywa firma Gabi, mimo że mi mówiła o tym 10 razy i wiem, że ma to coś wspólnego z iPhonem Max Pro."
+    ];
+
+    function openMagicEnvelope() {
+      const env = document.getElementById('magic-envelope');
+      const textEl = document.getElementById('magic-text');
+      
+      if(env.classList.contains('open')) {
+        env.classList.remove('open');
+      } else {
+        const randomMem = memories[Math.floor(Math.random() * memories.length)];
+        textEl.textContent = randomMem;
+        env.classList.add('open');
+      }
+    }
+
+    // Scratch-off Canvas
+    const canvas = document.getElementById('scratch-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let isDrawing = false;
+    
+    function initScratch() {
+      canvas.width = 320; canvas.height = 480;
+      ctx.fillStyle = '#444';
+      ctx.fillRect(0,0, canvas.width, canvas.height);
+      ctx.fillStyle = '#555';
+      for(let i=0; i<100; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, Math.random()*20, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.font = '20px Montserrat';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.fillText('Zdrap mnie...', canvas.width/2, canvas.height/2);
+    }
+    initScratch();
+
+    function scratch(x, y) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(x, y, 35, 0, Math.PI*2); ctx.fill();
+    }
+    
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e.offsetX, e.offsetY); });
+    canvas.addEventListener('mousemove', (e) => { if(isDrawing) scratch(e.offsetX, e.offsetY); });
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mouseleave', () => isDrawing = false);
+    
+    canvas.addEventListener('touchstart', (e) => {
+      isDrawing = true; const rect = canvas.getBoundingClientRect();
+      scratch(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+    }, {passive: false});
+    canvas.addEventListener('touchmove', (e) => {
+      if(isDrawing) {
+        e.preventDefault(); const rect = canvas.getBoundingClientRect();
+        scratch(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+      }
+    }, {passive: false});
+    canvas.addEventListener('touchend', () => isDrawing = false);
+
+    // Confetti
+    const confCanvas = document.getElementById('confetti');
+    const confCtx = confCanvas.getContext('2d');
+    confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight;
+    
+    let particles = [];
+    function createConfetti() {
+      for(let i=0; i<200; i++) {
+        particles.push({
+          x: Math.random() * confCanvas.width, y: Math.random() * -confCanvas.height,
+          size: Math.random() * 6 + 4, speedY: Math.random() * 4 + 2, speedX: Math.random() * 2 - 1,
+          color: Math.random() > 0.5 ? '#d4af37' : '#ffffff'
+        });
+      }
+    }
+    function animateConfetti() {
+      confCtx.clearRect(0,0, confCanvas.width, confCanvas.height);
+      particles.forEach(p => {
+        p.y += p.speedY; p.x += p.speedX;
+        confCtx.fillStyle = p.color; confCtx.beginPath(); confCtx.arc(p.x, p.y, p.size, 0, Math.PI*2); confCtx.fill();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+  </script>
+</body>
+</html>
